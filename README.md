@@ -1,5 +1,7 @@
 # 💰 Dashboard Financeiro — Excel + Power BI
 
+🇧🇷 Português · [🇺🇸 English](README.en.md)
+
 Dashboard de acompanhamento financeiro de uma empresa fictícia com 4 unidades: **receita, despesa, lucro, margem e atingimento de meta**, mês a mês, com filtro por unidade.
 
 ![Prévia do dashboard](outputs/dashboard_previa.png)
