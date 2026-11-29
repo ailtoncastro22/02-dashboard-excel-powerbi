@@ -4,6 +4,7 @@ e uma imagem de prévia do dashboard."""
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+from matplotlib.ticker import FuncFormatter
 import numpy as np
 import pandas as pd
 from openpyxl import Workbook
@@ -12,6 +13,8 @@ from openpyxl.formatting.rule import CellIsRule
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.table import Table, TableStyleInfo
+
+import estilo
 
 BASE = Path(__file__).resolve().parents[1]
 RNG = np.random.default_rng(7)
@@ -152,37 +155,46 @@ def montar_excel(df: pd.DataFrame, destino: Path) -> None:
 
 
 def previa_png(df: pd.DataFrame, destino: Path) -> None:
-    """Imagem do dashboard para README/LinkedIn (Excel não renderiza no GitHub)."""
+    """Imagem do dashboard para README/LinkedIn (Excel não renderiza no GitHub). Mesmas cores do Excel."""
+    estilo.aplicar()
+    n = estilo.numero
     p = df.pivot_table(index="Mes", columns="Tipo", values="Valor", aggfunc="sum")
     p["Lucro"] = p.Receita - p.Despesa
     meta = df[df.Tipo == "Receita"].groupby("Mes").Meta.sum()
     rec, desp = p.Receita.sum(), p.Despesa.sum()
-    kpis = [("Receita", f"R$ {rec/1e6:.1f} mi"), ("Despesa", f"R$ {desp/1e6:.1f} mi"),
-            ("Lucro", f"R$ {(rec-desp)/1e6:.1f} mi"), ("Margem", f"{(rec-desp)/rec:.1%}"),
-            ("% Meta", f"{rec/meta.sum():.1%}")]
+    kpis = [("Receita", f"R$ {n(rec / 1e6, 1)} mi", "#1E3A8A"), ("Despesa", f"R$ {n(desp / 1e6, 1)} mi", "#C2410C"),
+            ("Lucro", f"R$ {n((rec - desp) / 1e6, 1)} mi", "#15803D"), ("Margem", f"{n(100 * (rec - desp) / rec, 1)}%", "#1E3A8A"),
+            ("Receita / meta", f"{n(100 * rec / meta.sum(), 1)}%", "#15803D" if rec >= meta.sum() else "#C2410C")]
 
     fig = plt.figure(figsize=(13, 7), facecolor="white")
-    fig.suptitle("Dashboard Financeiro 2025", x=0.05, ha="left", fontsize=20, fontweight="bold", color="#1E3A8A")
-    for i, (nome, val) in enumerate(kpis):
-        ax = fig.add_axes([0.05 + i * 0.185, 0.76, 0.17, 0.12])
-        ax.set_facecolor("#DBEAFE"); ax.set_xticks([]); ax.set_yticks([])
+    fig.text(0.05, 0.95, "Dashboard Financeiro 2025", fontsize=20, fontweight="bold", color="#1E3A8A", va="top")
+    fig.text(0.05, 0.895, "Receita, despesa e lucro por mês · valores em reais", fontsize=10.5, color="#64748B", va="top")
+    for i, (nome, val, cor) in enumerate(kpis):
+        ax = fig.add_axes([0.05 + i * 0.185, 0.7, 0.17, 0.13])
+        ax.set_facecolor("#F1F5FD")
+        ax.set_xticks([]); ax.set_yticks([]); ax.grid(False)
         for s in ax.spines.values():
             s.set_visible(False)
-        ax.text(0.5, 0.68, nome, ha="center", fontsize=11, color="#475569")
-        ax.text(0.5, 0.25, val, ha="center", fontsize=18, fontweight="bold", color="#1E3A8A")
-    meses = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"]
-    ax1 = fig.add_axes([0.05, 0.08, 0.42, 0.58])
-    ax1.plot(meses, p.Receita / 1e6, marker="o", lw=2.5, color="#2563EB", label="Receita")
-    ax1.plot(meses, p.Despesa / 1e6, marker="o", lw=2.5, color="#F97316", label="Despesa")
-    ax1.plot(meses, meta / 1e6, ls="--", color="#94A3B8", label="Meta receita")
-    ax1.set_title("Receita × Despesa (R$ mi)", loc="left"); ax1.legend(frameon=False)
-    ax2 = fig.add_axes([0.55, 0.08, 0.42, 0.58])
+        ax.axvline(0, color=cor, linewidth=6)
+        ax.text(0.1, 0.68, nome.upper(), fontsize=9, color="#64748B", fontweight="bold", transform=ax.transAxes)
+        ax.text(0.1, 0.22, val, fontsize=19, fontweight="bold", color=cor, transform=ax.transAxes)
+    meses = estilo.MESES
+    ax1 = fig.add_axes([0.05, 0.08, 0.42, 0.52])
+    ax1.plot(meses, p.Receita / 1e6, marker="o", ms=5, lw=2.5, color="#2563EB", label="Receita")
+    ax1.plot(meses, p.Despesa / 1e6, marker="o", ms=5, lw=2.5, color="#EA580C", label="Despesa")
+    ax1.plot(meses, meta / 1e6, ls="--", lw=1.5, color="#94A3B8", label="Meta de receita")
+    ax1.fill_between(meses, p.Despesa / 1e6, p.Receita / 1e6, color="#2563EB", alpha=0.06)
+    ax1.set_title("Receita × despesa", color="#1E3A8A")
+    ax1.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"R$ {n(v, 1)} mi"))
+    ax1.legend(loc="upper left")
+    ax2 = fig.add_axes([0.55, 0.08, 0.42, 0.52])
     cores = ["#16A34A" if v > 0 else "#DC2626" for v in p.Lucro]
-    ax2.bar(meses, p.Lucro / 1e6, color=cores)
-    ax2.set_title("Lucro mensal (R$ mi)", loc="left")
-    for ax in (ax1, ax2):
-        ax.spines[["top", "right"]].set_visible(False); ax.grid(axis="y", alpha=0.3)
-    fig.savefig(destino, dpi=150)
+    ax2.bar(meses, p.Lucro / 1e6, color=cores, width=0.7)
+    for i, v in enumerate(p.Lucro / 1e6):
+        ax2.text(i, v, n(v, 2), ha="center", va="bottom", fontsize=8, color="#334155")
+    ax2.set_title("Lucro mensal", color="#1E3A8A")
+    ax2.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"R$ {n(v, 1)} mi"))
+    fig.savefig(destino, dpi=150, bbox_inches=None)
 
 
 def main() -> None:
