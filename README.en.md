@@ -7,7 +7,7 @@ Financial tracking dashboard for a fictitious company with 4 business units: **r
 ![Dashboard preview](outputs/dashboard_previa.png)
 
 ## 🖥️ Interactive demo
-**[Open the demo →](https://ailtoncastro22.github.io/demos/financeiro.html)** (interface in Portuguese): web version of the dashboard, with filters by unit and period, income statement × target and a scenario simulator.
+**[Open the demo →](https://ailtoncastro22.github.io/demos/financeiro.html?lang=en)** (in English, with a PT/EN switch): web version of the dashboard, with filters by unit and period, income statement × target and a scenario simulator.
 
 To build it locally: `python src/dashboard_web.py` creates [`outputs/dashboard.html`](outputs/dashboard.html), a self-contained HTML file that opens straight in the browser.
 
@@ -41,4 +41,4 @@ It creates `data/lancamentos.csv`, `outputs/dashboard_financeiro.xlsx` and `outp
 ## 🛠️ Technologies
 Excel (SUMIFS, Tables, conditional formatting, charts) · Power BI (DAX) · Python (pandas, openpyxl, matplotlib)
 
-> The spreadsheet, charts and code are in Portuguese, the language of the original audience; this page summarizes the project in English.
+> The code and the static charts and maps are in Portuguese, the language of the original audience; the interactive demo can be switched to English, and this page summarizes the project in English.
