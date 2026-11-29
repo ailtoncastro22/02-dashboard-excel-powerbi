@@ -9,7 +9,7 @@ Dashboard de acompanhamento financeiro de uma empresa fictícia com 4 unidades: 
 
 Para gerar localmente: `python src/dashboard_web.py` cria [`outputs/dashboard.html`](outputs/dashboard.html), um HTML autocontido que abre direto no navegador.
 
-## 🎯 Problema
+## 🎯 Desafio
 A diretoria recebia os números em planilhas soltas e levava dias para saber se a meta do mês foi batida. O objetivo é **uma visão única, atualizada automaticamente** a partir da base de lançamentos.
 
 ## 🧩 O que tem no Excel ([`outputs/dashboard_financeiro.xlsx`](outputs/dashboard_financeiro.xlsx))
